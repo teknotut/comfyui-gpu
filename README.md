@@ -5,6 +5,8 @@ machines. Installing PyTorch on a running machine costs billed GPU time; pulling
 
 - Image: `ghcr.io/teknotut/comfyui-gpu:<tag>`; the current tag is in `VERSION`.
 - Needs an NVIDIA driver that supports CUDA 13 or later.
+- SSH host keys are not in the image. Run `ssh-keygen -A` before starting `sshd`; on Vast.ai use the on-start script:
+  `touch /root/.no_auto_tmux; ssh-keygen -A; service ssh restart`
 - **No models included**: download them into `/root/ComfyUI/models`.
 - ComfyUI is in `/root/ComfyUI`. Its commit and the PyTorch version are in `.prebuilt`, all packages in `.prebuilt-packages`.
 - Start: `cd /root/ComfyUI && python main.py --listen 127.0.0.1 --port 8188`

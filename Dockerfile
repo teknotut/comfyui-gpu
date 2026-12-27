@@ -21,8 +21,9 @@ RUN python /split.py /inst /parts 6
 
 FROM ${PYTHON_IMAGE}
 ENV NVIDIA_VISIBLE_DEVICES=all NVIDIA_DRIVER_CAPABILITIES=compute,utility,video PYTHONUNBUFFERED=1
+# gcc: Triton compiles kernels at run time (MiniMax H3 fails without a C compiler).
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
-      openssh-server aria2 curl git ca-certificates tmux rsync procps ffmpeg libgl1 libglib2.0-0 libgomp1 \
+      openssh-server aria2 curl git ca-certificates tmux rsync procps ffmpeg gcc g++ libc6-dev libgl1 libglib2.0-0 libgomp1 \
  && rm -rf /var/lib/apt/lists/* /etc/ssh/ssh_host_* && mkdir -p /run/sshd
 COPY --from=build /parts/0/ /
 COPY --from=build /parts/1/ /
@@ -37,6 +38,6 @@ RUN pip check || true; cd /root/ComfyUI \
  && python -c "import torch, torchvision, torchaudio; print(torch.__version__, torch.version.cuda); assert torch.version.cuda == '13.0'" \
  && python main.py --cpu --quick-test-for-ci > /tmp/test.log 2>&1 || { cat /tmp/test.log; exit 1; }; \
     cat /tmp/test.log; ! grep -q "IMPORT FAILED" /tmp/test.log \
- && grep -rq "MiniMaxH3ImageToVideo" /root/ComfyUI/comfy_extras \
+ && gcc --version && grep -rq "MiniMaxH3ImageToVideo" /root/ComfyUI/comfy_extras \
  && pip freeze > /root/ComfyUI/.prebuilt-packages && rm -rf /tmp/* /root/ComfyUI/user /root/.cache
 CMD ["sleep", "infinity"]
