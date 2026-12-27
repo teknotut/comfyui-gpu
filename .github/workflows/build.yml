@@ -35,4 +35,5 @@ jobs:
           tags: ghcr.io/${{ github.repository }}:${{ steps.v.outputs.tag }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
       - name: Layer sizes
-        run: docker manifest inspect ghcr.io/${{ github.repository }}:${{ steps.v.outputs.tag }} | jq '[.layers[].size/1048576|floor] | {mb: ., total: add}' -c
+        run: |
+          docker manifest inspect ghcr.io/${{ github.repository }}:${{ steps.v.outputs.tag }} | jq '[.layers[].size/1048576|floor] | {mb: ., total: add}' -c
